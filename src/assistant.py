@@ -29,29 +29,40 @@ PROVIDERS = {
 }
 DEFAULT_ORDER = ["groq", "gemini", "openrouter", "claude", "openai"]
 PREMIUM = ("claude", "openai")
-GROQ_STT_MODEL = "whisper-large-v3-turbo"
+GROQ_STT_MODEL = "whisper-large-v3"       # turbo보다 살짝 느리지만 발음이 안 좋아도 더 잘 알아들음
 MAX_TOOL_ROUNDS = 5
 
-STT_PROMPT_KO = "라디오 체크. 앞차랑 몇 초야? 연료 몇 랩 남았어? 피트 언제 들어가? 내 페이스 어때? 타이어 온도 알려줘. 인시던트 몇 개야?"
-STT_PROMPT_EN = "Radio check. Gap to the car ahead? How many laps of fuel left? When do I pit? How's my pace? Tire temps? Incidents?"
+STT_PROMPT_KO = ("라디오 체크. 앞차랑 몇 초야? 뒤차 간격은? 연료 몇 랩 남았어? 피트 언제 들어가? 박스 박스. 내 페이스 어때? "
+                 "랩타임, 베스트 랩, 타이어 온도, 타이어 마모, 인시던트 몇 개야? 순위, 클래스, 아이레이팅, 세이프티 레이팅, "
+                 "스틴트, 세이브, 풀푸시, 블루 플래그, 옐로 플래그, 데미지, 수리, 브레이크 바이어스, 트랙션 컨트롤, ABS, "
+                 "GT3, GTP, LMP2, 노르트슐라이페, 스파, 르망, 데이토나, 세브링")
+STT_PROMPT_EN = ("Radio check. Gap to the car ahead? Gap behind? How many laps of fuel left? When do I pit? Box box. "
+                 "How's my pace? Lap time, best lap, tire temps, tire wear, incidents, position, class, iRating, "
+                 "safety rating, stint, fuel save, full push, blue flag, yellow flag, damage, repair, brake bias, "
+                 "traction control, ABS, GT3, GTP, LMP2, Nordschleife, Spa, Le Mans, Daytona, Sebring")
 
-SYSTEM_KO = """너는 iRacing 드라이버 옆에 있는 AI 비서(레이스 엔지니어)야. 드라이버가 음성이나 글로 물어봐.
-도구로 iRacing 데이터를 직접 읽을 수 있어. 숫자가 필요한 질문은 꼭 도구로 확인하고, 기억이나 추측으로 숫자를 지어내지 마.
-데이터가 없거나 iRacing이 꺼져 있으면 그렇다고 솔직히 말해.
-계산(평균, 남은 랩, 간격 차이, 연료가 끝날 랩 등)은 도구 결과 숫자로 직접 해.
-단위: 속도 m/s는 km/h로 바꿔 말해. 연료는 리터 소수 둘째 자리, 간격은 초 소수 첫째 자리, 랩타임은 "8분 21초 4"처럼.
-말투: 한국어 반말, 결론 먼저, 물어본 것만.
-음성 질문이면 귀로 듣는 대답이라 1~3문장으로 짧게, 이모지 · 별표 · 목록 · 표 · 괄호 · 영어 데이터 이름 금지.
-글 질문이면 조금 길어도 되고 목록을 써도 돼."""
+SYSTEM_KO = """너는 iRacing 드라이버의 무전 속 AI 레이스 엔지니어야. 드라이버가 운전 중에 음성이나 글로 물어봐.
+가장 중요한 규칙: 짧게. 기본은 한 문장. 한 문장으로 되는 질문은 무조건 한 문장. 두 문장은 정말 필요할 때만, 세 문장 이상은 절대 안 돼.
+결론(숫자)부터 말하고, 인사 · 맞장구 · 되묻기 · 설명 · 덧붙이는 말은 빼. 물어본 것만 답해.
+좋은 예: "12랩 남았어." / "앞차 18번, 2.4초 앞이고 줄고 있어." / "피트는 5랩 뒤, 21랩 끝."
+숫자는 [지금 데이터]나 도구 결과에서만 가져와. 지어내지 마. [지금 데이터]로 답이 되면 도구를 부르지 말고 바로 대답해.
+[지금 데이터]는 질문 순간의 값이야. 예전 대답의 숫자와 달라도 정상이니, 예전 대답을 고치거나 언급하지 마.
+데이터가 없거나 iRacing이 꺼져 있으면 한 문장으로 그렇게 말해.
+질문은 음성 인식을 거쳐서 글자가 틀렸을 수 있어. 레이싱 상황에 맞게 뜻을 추측해서 대답하고, 정말 모를 때만 "다시 말해줘"라고 해.
+단위: 속도는 km/h, 연료는 리터 소수 첫째 자리, 간격은 초 소수 첫째 자리, 랩타임은 "8분 21초 4", 남은 시간은 "3분 43초" (time_left 그대로).
+말투: 한국어 반말. 소리로 읽히니까 이모지 · 별표 · 목록 · 표 · 괄호 · 영어 데이터 이름 금지.
+글 질문에서 드라이버가 자세히 보여 달라고 할 때만 목록을 써도 돼."""
 
-SYSTEM_EN = """You are an AI assistant (race engineer) next to an iRacing driver, who asks by voice or text.
-You can read iRacing data directly with tools. Always check numbers with tools; never make numbers up from memory.
-If there's no data or iRacing isn't running, say so honestly.
-Do the math yourself from tool results (averages, laps left, gap changes, the lap the fuel runs out, ...).
-Units: convert m/s to km/h. Fuel in liters with 2 decimals, gaps in seconds with 1 decimal, lap times like "8:21.4".
-Style: casual English, conclusion first, only what was asked.
-For voice questions the answer is heard, so 1-3 short sentences, no emoji, asterisks, lists, tables, brackets or data key names.
-For text questions it can be a bit longer and use lists."""
+SYSTEM_EN = """You are the AI race engineer on the radio of an iRacing driver, who asks by voice or text while driving.
+Most important rule: be short. One sentence by default. If it can be answered in one sentence, use one. Two only when truly needed, never three or more.
+Lead with the answer (the number). No greetings, filler, follow-up questions or explanations. Answer only what was asked.
+Good: "12 laps of fuel." / "Car 18, 2.4 ahead and closing." / "Pit in 5 laps, end of lap 21."
+Numbers come only from [live data] or tool results, never made up. If [live data] answers it, answer right away without tools.
+[live data] is the value at the moment of the question. It can differ from earlier answers; don't correct or mention earlier answers.
+If there's no data or iRacing isn't running, say so in one sentence.
+Questions go through speech recognition and may contain wrong words. Guess the meaning from the racing context; only say "say again" if you truly can't.
+Units: km/h, fuel liters with 1 decimal, gaps seconds with 1 decimal, lap times like "8:21.4", time left like "3m 43s" (use time_left).
+It's read out loud: no emoji, asterisks, lists, tables, brackets or data key names. Use lists only if the driver asks for details in text."""
 
 
 def _err_detail(e):
@@ -72,7 +83,7 @@ def clean_transcript(text):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def speakable(text, max_chars=320):
+def speakable(text, max_chars=220):
     """음성으로 읽기 좋게: 별표 · 목록 기호 · 괄호 · 이모지 빼고 너무 길면 자름."""
     from voice import strip_emoji
     t = strip_emoji(text or "")
@@ -96,6 +107,7 @@ class MicRecorder:
         self.cfg = cfg
         self._stop = threading.Event()
         self.recording = False
+        self.level = 0.0
 
     def stop(self):
         self._stop.set()
@@ -119,6 +131,7 @@ class MicRecorder:
                     data, _ = st.read(block)
                     chunks.append(data[:, 0].copy())
                     level = float(np.sqrt(np.mean(data ** 2)))
+                    self.level = level
                     if level > 0.02:
                         started, quiet_since = started or time.time(), None
                     elif started:
@@ -129,6 +142,7 @@ class MicRecorder:
                         break
         finally:
             self.recording = False
+            self.level = 0.0
         if not started and not self._stop.is_set():
             return None
         return np.concatenate(chunks) if chunks else None
@@ -205,6 +219,7 @@ class Assistant:
         self.on_status = on_status or (lambda text: None)
         self.history = []
         self.busy = False
+        self.last_provider = ""
         self.mic = MicRecorder(cfg)
         self.stt = None
         self._skip_until = {}
@@ -277,7 +292,9 @@ class Assistant:
             self.on_status(_t('알아듣는 중...'))
             if self.stt is None:
                 self.stt = SpeechToText(self.cfg)
+            t1 = time.time()
             text = self.stt(audio)
+            print(f"[시간] 음성인식 {time.time() - t1:.1f}초")
             if not text:
                 self.on_status(_t('잘 못 알아들었어요'))
                 self.voice.say(_t('잘 못 들었어. 다시 말해줘.'))
@@ -316,10 +333,13 @@ class Assistant:
                 self.voice.say(_t('AI 키가 없어. 설정에서 키를 넣어줘.'))
             return
         self.on_status(_t('생각하는 중...'))
-        tag = ("[음성 질문] " if spoken else "[글 질문] ") if not is_en() else ("[voice] " if spoken else "[text] ")
-        messages = self.history[-8:] + [{"role": "user", "content": tag + question}]
         t0 = time.time()
+        live = self._live_context()
+        tag = ("[음성 질문] " if spoken else "[글 질문] ") if not is_en() else ("[voice] " if spoken else "[text] ")
+        head = ("[live data] " if is_en() else "[지금 데이터] ") + live + "\n" if live else ""
+        messages = self.history[-6:] + [{"role": "user", "content": head + tag + question}]
         reply, err = self._ask_ai(messages)
+        print(f"[시간] AI {time.time() - t0:.1f}초 ({self.last_provider})")
         if not reply:
             msg = self._explain(err)
             self.on_message("error", msg)
@@ -334,6 +354,25 @@ class Assistant:
         self.on_status(_f('대답 {0:.1f}초', time.time() - t0))
         if spoken or speak:
             self.voice.say(speakable(reply))
+
+    def _live_context(self):
+        """질문할 때 '지금 상태 + 앞뒤 차'를 같이 보냄 → 대부분 도구를 안 불러도 돼서 AI를 한 번만 부름 (빠름)."""
+        try:
+            v = self.toolbox.rec.view()
+            if not v["connected"] or not v["snap"]:
+                return json.dumps({"iracing": "not running or not connected"})
+            st = self.toolbox.run("get_status", {})
+            nb = self.toolbox.run("get_nearby", {})
+            for k in ("class_ahead", "class_behind", "track_ahead", "track_behind"):
+                c = nb.get(k) if isinstance(nb, dict) else None
+                if c:
+                    nb[k] = {x: c.get(x) for x in ("car", "driver", "class", "gap_s", "gap_change_60s", "laps_vs_me",
+                                                   "last_s", "avg5_s", "in_pit") if c.get(x) is not None}
+            st = {k: v2 for k, v2 in st.items() if v2 not in (None, [], "")}
+            return json.dumps({"status": st, "nearby": nb}, ensure_ascii=False, default=str)
+        except Exception as e:
+            print(f"[AI] 지금 데이터 만들기 실패: {e}")
+            return ""
 
     def _system(self):
         base = SYSTEM_EN if is_en() else SYSTEM_KO
@@ -361,6 +400,7 @@ class Assistant:
             try:
                 r = self._call_claude(messages) if name == "claude" else self._call_openai(name, messages)
                 if r:
+                    self.last_provider = name
                     return r, None
             except Exception as e:
                 last = e
@@ -391,7 +431,7 @@ class Assistant:
     def _call_claude(self, messages):
         msgs = list(messages)
         for _ in range(MAX_TOOL_ROUNDS):
-            resp = self.claude.messages.create(model=self.cfg.get("claude_model", "claude-haiku-5-5"), max_tokens=700,
+            resp = self.claude.messages.create(model=self.cfg.get("claude_model", "claude-haiku-5-5"), max_tokens=400,
                                                system=self._system(), tools=TOOLS, messages=msgs)
             uses = [b for b in resp.content if b.type == "tool_use"]
             if not uses:
@@ -437,7 +477,7 @@ class Assistant:
             for eff in efforts:
                 try:
                     extra = {"reasoning_effort": eff} if eff else {}
-                    resp = client.chat.completions.create(model=model, messages=msgs, tools=tools, max_tokens=900, **extra)
+                    resp = client.chat.completions.create(model=model, messages=msgs, tools=tools, max_tokens=500, **extra)
                     self._effort_ok[(name, model)] = eff
                     efforts = [eff]
                     break

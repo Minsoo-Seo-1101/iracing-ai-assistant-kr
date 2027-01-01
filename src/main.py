@@ -45,6 +45,7 @@ def main():
     p.add_argument("--warmup", type=float, default=0.0, help="--ask 전에 기다릴 초 (가짜 레이스 기록 쌓기)")
     p.add_argument("--no-voice", action="store_true")
     p.add_argument("--console", action="store_true", help="메시지를 파일 대신 화면에")
+    p.add_argument("--tk", action="store_true", help="기본 창(tkinter)으로")
     args = p.parse_args()
 
     cfg = load_config()
@@ -131,14 +132,19 @@ def main():
         if WHEEL[0] is not None:
             WHEEL[0].set_actions({"ask": ai.voice_button})
 
+    rebind_hotkeys()
+    # 화면: WebView2 창 (예쁜 화면) → 안 되면 기본 창(tkinter)
+    from ui import Api, run as run_ui
+    api = Api(cfg, rec, ai, voice, save, restart, get_wheel, rebind_hotkeys, sim=args.sim)
+    if cfg.get("check_updates", True) and getattr(sys, "frozen", False):
+        import updater
+        updater.check_async(api.set_update)
+    if not args.tk and run_ui(api, cfg, str(APP_DIR / "data")):
+        os._exit(0)
     from app import App
     app = App(cfg, rec, ai, voice, save, restart, wheel_getter=get_wheel, sim=args.sim)
     app.rebind_hotkeys = rebind_hotkeys
-    rebind_hotkeys()
     app.root.after(300, app.first_run)
-    if cfg.get("check_updates", True) and getattr(sys, "frozen", False):
-        import updater
-        updater.check_async(lambda info: app.q.put(("call", lambda: updater.UpdateDialog(app.root, info, app.quit))))
     app.run()
     os._exit(0)
 

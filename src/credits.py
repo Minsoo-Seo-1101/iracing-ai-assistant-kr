@@ -3,7 +3,7 @@
 
 APP_NAME = "iRacing AI Assistant KR"
 EXE_NAME = "iRacing_AI_Assistant"          # 실행 파일 이름 (iRacing_AI_Assistant.exe)
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 AUTHOR = "서민수 (TRL Racing / TorqueLINE Racing)"
 DISCORD = "@chiyokokutsuki"
 IRACING_NAME = "Minsoo Seo"

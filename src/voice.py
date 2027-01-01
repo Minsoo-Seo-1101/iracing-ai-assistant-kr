@@ -293,8 +293,14 @@ class Voice:
             use_edge = c.get("tts_engine", "edge") == "edge"
             if edge is not None and use_edge and time.time() >= edge_off_until:
                 try:
-                    out(*edge.synth(text, voice_for_lang(c.get("edge_voice")),
-                                    c.get("edge_rate", "+10%"), c.get("edge_volume", "+0%")))
+                    try:
+                        data = edge.synth(text, voice_for_lang(c.get("edge_voice")),
+                                          c.get("edge_rate", "+10%"), c.get("edge_volume", "+0%"))
+                    except Exception:
+                        time.sleep(0.3)             # 서버가 잠깐 끊기는 일이 잦아서 한 번 더
+                        data = edge.synth(text, voice_for_lang(c.get("edge_voice")),
+                                          c.get("edge_rate", "+10%"), c.get("edge_volume", "+0%"))
+                    out(*data)
                     edge_fail = 0
                     continue
                 except Exception as e:

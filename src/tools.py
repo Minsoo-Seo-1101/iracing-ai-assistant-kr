@@ -76,6 +76,18 @@ def _avg(xs):
     return round(sum(xs) / len(xs), 3) if xs else None
 
 
+def _clock(sec):
+    """초 → '3분 43초' 같은 말 (AI가 '223초'라고 말하지 않게)."""
+    if sec is None or sec < 0 or sec > 360000:
+        return None
+    sec = int(sec)
+    h, m, s = sec // 3600, sec % 3600 // 60, sec % 60
+    from i18n import is_en
+    if is_en():
+        return (f"{h}h " if h else "") + (f"{m}m " if m or h else "") + f"{s}s"
+    return (f"{h}시간 " if h else "") + (f"{m}분 " if m or h else "") + f"{s}초"
+
+
 def _bits(v, table):
     return [name for bit, name in table if (v or 0) & bit]
 
@@ -131,10 +143,11 @@ class Toolbox:
         sess = m.get("session_names", {}).get(s.get("session_num"))
         out = {
             "session_type": s.get("session_type"), "session_name": sess, "track": m.get("track"), "car": m.get("car"),
-            "driving": s.get("driving"), "replay_or_spectating": bool(s.get("replay")) or not s.get("driving"),
+            "driver_state": "driving on track" if s.get("driving") else
+            "not in the car right now (garage, pit box menu or replay screen)",
             "position_overall": s.get("position"), "position_class": s.get("class_position"),
             "lap": s.get("lap"), "laps_completed": s.get("lap_completed"),
-            "time_left_s": _r(s.get("time_remain"), 0), "laps_left": s.get("laps_remain"),
+            "time_left_s": _r(s.get("time_remain"), 0), "time_left": _clock(s.get("time_remain")), "laps_left": s.get("laps_remain"),
             "fuel_l": _r(fuel, 2), "tank_l": _r(m.get("tank_l"), 1),
             "fuel_per_lap_avg5_l": avg5, "fuel_per_lap_avg_l": avg_all,
             "laps_of_fuel_left": round(fuel / avg5, 1) if fuel and avg5 else None,

@@ -69,6 +69,7 @@ alive, wins, text = run("ko", 25)
 (ok if "Traceback" not in text else bad)("로그에 오류 없음" if "Traceback" not in text else text[-1500:])
 (ok if "language=ko" in text else bad)("한국어로 켜짐")
 (ok if "[단축키] 음성 질문 = F5" in text else bad)("단축키 F5 등록됨")
+(ok if "WebView2 창을 못 띄움" not in text and "pywebview 없음" not in text else bad)("새 화면(WebView2)으로 켜짐")
 print("--- log ---\n" + text[-1200:], flush=True)
 
 print("== 2. 영어", flush=True)
