@@ -114,10 +114,13 @@ def main():
     def rebind_hotkeys():
         try:
             import keyboard
-            keyboard.unhook_all_hotkeys()
         except Exception as e:
             print(f"[단축키] keyboard 모듈 없음: {e}")
             return
+        try:
+            keyboard.unhook_all_hotkeys()
+        except Exception:
+            pass                                # 아직 등록한 키가 없으면 나는 오류 (무시)
         key = (cfg.get("hotkeys") or {}).get("ask", "F5")
         if key:
             try:
