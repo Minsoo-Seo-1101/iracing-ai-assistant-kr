@@ -10,6 +10,12 @@ import subprocess
 import sys
 import time
 
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 exe = os.path.abspath(sys.argv[1])
 app_dir = os.path.dirname(exe)
 log = os.path.join(app_dir, "data", "log.txt")
