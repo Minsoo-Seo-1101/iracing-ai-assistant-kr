@@ -76,6 +76,16 @@ alive, wins, text = run("en", 15)
 (ok if alive and wins else bad)(f"영어로 켜짐 · 창 {wins}")
 (ok if "language=en" in text and "Traceback" not in text else bad)("로그: language=en, 오류 없음")
 
+# 테스트가 만든 설정 · 기록은 지움 (안 지우면 zip에 섞여 들어가서 사용자 설정이 '음성 끔 · 업데이트 확인 끔'으로 시작함)
+import shutil
+for f in ("config.json",):
+    try:
+        os.remove(os.path.join(app_dir, f))
+    except OSError:
+        pass
+shutil.rmtree(os.path.join(app_dir, "data"), ignore_errors=True)
+(ok if not os.path.exists(os.path.join(app_dir, "config.json")) else bad)("테스트 설정 파일 지움 (배포 zip에 안 들어감)")
+
 print()
 if PROBLEMS:
     print(f"문제 {len(PROBLEMS)}개")

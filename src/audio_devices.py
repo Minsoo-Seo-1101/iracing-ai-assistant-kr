@@ -31,7 +31,7 @@ def list_devices(kind):
 
 def resolve(name, kind):
     """저장된 이름 → sounddevice 장치 번호 (없으면 None = Windows 기본)."""
-    if not name or name == DEFAULT:
+    if not name or name in (DEFAULT, "Windows 기본 장치", "Windows default device"):
         return None
     try:
         import sounddevice as sd

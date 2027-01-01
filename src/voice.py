@@ -228,7 +228,7 @@ class Voice:
         edge = sapi = None
         try:
             edge = EdgeTTS()
-            print(f"[음성] edge-tts 사용 ({self.cfg.get('edge_voice', 'ko-KR-InJoonNeural')})")
+            print(f"[음성] edge-tts 사용 ({voice_for_lang(self.cfg.get('edge_voice'))})")
         except Exception as e:
             print(f"[음성] edge-tts를 못 씀 → Windows 음성 사용: {e}")
         from audio_devices import resolve
