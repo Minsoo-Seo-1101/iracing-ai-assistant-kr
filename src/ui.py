@@ -56,12 +56,16 @@ class Api:
     def hello(self):
         """처음 한 번: 화면에 필요한 고정 정보."""
         hk = (self._cfg.get("hotkeys") or {}).get("ask", "F5")
+        print("[화면] 화면 연결됨")
         return {"app": APP_NAME, "version": VERSION, "credit": SHORT, "lang": "en" if is_en() else "ko",
                 "need_language": not self._cfg.get("language"), "hotkey": hk, "sim": self._sim}
 
     def state(self, after=0):
         v = self._rec.view()
         s, m = v.get("snap") or {}, v.get("meta") or {}
+        if not getattr(self, "_polled", False):
+            self._polled = True
+            print("[화면] 상태 받아 가는 중")
         with self._lock:
             new = [x for x in self._msgs if x["id"] > after]
         mic = self._ai.mic
