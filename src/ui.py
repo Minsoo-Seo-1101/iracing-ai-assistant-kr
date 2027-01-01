@@ -37,7 +37,7 @@ class Api:
         self._lock = threading.Lock()
         self._status = ""
         self._update = None
-        self.window = None
+        self._window = None
         ai.on_message = self._on_message
         ai.on_status = self._on_status
 
@@ -141,9 +141,9 @@ class Api:
         ready = self._ai.reload()
         if "hotkeys" in out:
             self._rebind()
-        if "always_on_top" in out and self.window is not None:
+        if "always_on_top" in out and self._window is not None:
             try:
-                self.window.on_top = bool(out["always_on_top"])
+                self._window.on_top = bool(out["always_on_top"])
             except Exception:
                 pass
         res = {"ok": True, "ai_ready": ready}
@@ -225,8 +225,8 @@ class Api:
 
     def quit(self):
         try:
-            if self.window is not None:
-                self.window.destroy()
+            if self._window is not None:
+                self._window.destroy()
         except Exception:
             pass
         import os
@@ -247,7 +247,7 @@ def run(api, cfg, data_dir):
         win = webview.create_window(f"{APP_NAME}", html=page(), js_api=api, width=int(geo[0]), height=int(geo[1]),
                                     min_size=(360, 480), background_color="#1B1C1F", on_top=bool(cfg.get("always_on_top")),
                                     text_select=True)
-        api.window = win
+        api._window = win
 
         def closing():
             try:
